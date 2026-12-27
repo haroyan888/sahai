@@ -127,7 +127,7 @@ async fn apply_container_updates(
         volumes::delete_by_container(&mut *conn, target.id).await?;
 
         for (j, p) in input.ports.iter().enumerate() {
-            let protocol = Protocol::try_from(p.protocol.as_str()).map_err(|e| {
+            let protocol = p.protocol.parse::<Protocol>().map_err(|e| {
                 AppError::validation_single(format!("containers[{i}].ports[{j}].protocol"), e)
             })?;
             ports::insert(

@@ -21,7 +21,7 @@ impl TryFrom<ServicePortRow> for ServicePort {
             container_id: row.container_id,
             container_port: row.container_port,
             host_port: row.host_port,
-            protocol: Protocol::try_from(row.protocol.as_str())?,
+            protocol: row.protocol.parse::<Protocol>()?,
             is_http: row.is_http != 0,
         })
     }

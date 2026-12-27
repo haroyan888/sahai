@@ -19,7 +19,7 @@ impl TryFrom<ServiceContainerRow> for ServiceContainer {
             id: row.id,
             service_id: row.service_id,
             name: row.name,
-            health_status: HealthStatus::try_from(row.health_status.as_str())?,
+            health_status: row.health_status.parse::<HealthStatus>()?,
             last_health_check_at: row.last_health_check_at,
         })
     }
