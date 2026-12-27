@@ -1,6 +1,8 @@
 //! ドメインモデル。DBの行(repo層)とAPIのDTO(api層)の間に立つ、アプリケーション内部の型。
 //! APIのJSON表現をそのままserdeで導出できる形にしてある。
 
+use std::str::FromStr;
+
 use serde::Serialize;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -19,9 +21,9 @@ impl SourceType {
     }
 }
 
-impl TryFrom<&str> for SourceType {
-    type Error = String;
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+impl FromStr for SourceType {
+    type Err = String;
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         match value {
             "image" => Ok(SourceType::Image),
             "compose" => Ok(SourceType::Compose),
@@ -48,11 +50,9 @@ impl ServiceStatus {
     }
 }
 
-impl TryFrom<&str> for ServiceStatus {
-    type Error = String;
-    // NOTE: `ServiceStatus::Error`variantと`TryFrom::Error`associated typeが同名で
-    // 曖昧になるため、ここだけ`Self::Error`ではなく具体型`String`で明示する
-    fn try_from(value: &str) -> Result<Self, String> {
+impl FromStr for ServiceStatus {
+    type Err = String;
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         match value {
             "stopped" => Ok(ServiceStatus::Stopped),
             "running" => Ok(ServiceStatus::Running),
@@ -80,9 +80,9 @@ impl HealthStatus {
     }
 }
 
-impl TryFrom<&str> for HealthStatus {
-    type Error = String;
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+impl FromStr for HealthStatus {
+    type Err = String;
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         match value {
             "unknown" => Ok(HealthStatus::Unknown),
             "healthy" => Ok(HealthStatus::Healthy),
@@ -108,9 +108,9 @@ impl Protocol {
     }
 }
 
-impl TryFrom<&str> for Protocol {
-    type Error = String;
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+impl FromStr for Protocol {
+    type Err = String;
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         match value {
             "tcp" => Ok(Protocol::Tcp),
             "udp" => Ok(Protocol::Udp),
@@ -197,13 +197,13 @@ mod tests {
     #[test]
     fn source_type_round_trips_through_as_str() {
         for variant in [SourceType::Image, SourceType::Compose] {
-            assert_eq!(SourceType::try_from(variant.as_str()).unwrap(), variant);
+            assert_eq!(variant.as_str().parse::<SourceType>().unwrap(), variant);
         }
     }
 
     #[test]
     fn source_type_rejects_unknown_value() {
-        assert!(SourceType::try_from("bogus").is_err());
+        assert!("bogus".parse::<SourceType>().is_err());
     }
 
     #[test]
@@ -213,13 +213,13 @@ mod tests {
             ServiceStatus::Running,
             ServiceStatus::Error,
         ] {
-            assert_eq!(ServiceStatus::try_from(variant.as_str()).unwrap(), variant);
+            assert_eq!(variant.as_str().parse::<ServiceStatus>().unwrap(), variant);
         }
     }
 
     #[test]
     fn service_status_rejects_unknown_value() {
-        assert!(ServiceStatus::try_from("bogus").is_err());
+        assert!("bogus".parse::<ServiceStatus>().is_err());
     }
 
     #[test]
@@ -229,25 +229,25 @@ mod tests {
             HealthStatus::Healthy,
             HealthStatus::Unhealthy,
         ] {
-            assert_eq!(HealthStatus::try_from(variant.as_str()).unwrap(), variant);
+            assert_eq!(variant.as_str().parse::<HealthStatus>().unwrap(), variant);
         }
     }
 
     #[test]
     fn health_status_rejects_unknown_value() {
-        assert!(HealthStatus::try_from("bogus").is_err());
+        assert!("bogus".parse::<HealthStatus>().is_err());
     }
 
     #[test]
     fn protocol_round_trips_through_as_str() {
         for variant in [Protocol::Tcp, Protocol::Udp] {
-            assert_eq!(Protocol::try_from(variant.as_str()).unwrap(), variant);
+            assert_eq!(variant.as_str().parse::<Protocol>().unwrap(), variant);
         }
     }
 
     #[test]
     fn protocol_rejects_unknown_value() {
-        assert!(Protocol::try_from("bogus").is_err());
+        assert!("bogus".parse::<Protocol>().is_err());
     }
 
     // as_str()とDBのCHECK制約(migrations/0001_initial_schema.sql)の許容値が

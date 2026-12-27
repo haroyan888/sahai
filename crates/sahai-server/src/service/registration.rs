@@ -16,7 +16,9 @@ pub async fn create(
 ) -> Result<ServiceDetail, AppError> {
     validate(&req)?;
 
-    let source_type = SourceType::try_from(req.source_type.as_str())
+    let source_type = req
+        .source_type
+        .parse::<SourceType>()
         .map_err(|e| AppError::validation_single("source_type", e))?;
 
     match source_type {
@@ -96,7 +98,7 @@ async fn insert_all(
             containers::insert(&mut *conn, service_id, &container_input.name).await?;
 
         for (j, port_input) in container_input.ports.iter().enumerate() {
-            let protocol = Protocol::try_from(port_input.protocol.as_str()).map_err(|e| {
+            let protocol = port_input.protocol.parse::<Protocol>().map_err(|e| {
                 AppError::validation_single(format!("containers[{i}].ports[{j}].protocol"), e)
             })?;
             ports::insert(
